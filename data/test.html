@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Express.js Survival Kit</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f7f7f7;
+        padding: 20px;
+        line-height: 1.6;
+    }
+    h1, h2, h3 {
+        color: #222;
+    }
+    .snippet-box {
+        position: relative;
+        margin: 20px 0;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+        background: #fff;
+        padding: 12px;
+    }
+    pre {
+        background: #1e1e1e;
+        color: #dcdcdc;
+        padding: 15px;
+        border-radius: 8px;
+        overflow-x: auto;
+        font-size: 14px;
+    }
+    .copy-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        font-size: 13px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    .copy-btn:active {
+        background: #1d4ed8;
+    }
+</style>
+
+<script>
+function copySnippet(id) {
+    const text = document.getElementById(id).innerText;
+    navigator.clipboard.writeText(text);
+    alert("Copied!");
+}
+</script>
+</head>
+<body>
+
+<h1>Express.js Survival Kit</h1>
+<p>Fastest copy-friendly backend starter for competitions.</p>
+
+<hr>
+
+<h2>1. One-Liner Setup (Terminal)</h2>
+
+<div class="snippet-box">
+<button class="copy-btn" onclick="copySnippet('s1')">Copy</button>
+<pre id="s1"><code>
+npm init -y && npm install express mongoose cors dotenv jsonwebtoken bcryptjs
+</code></pre>
+</div>
+
+<p>(Optional) Install nodemon:</p>
+
+<div class="snippet-box">
+<button class="copy-btn" onclick="copySnippet('s1b')">Copy</button>
+<pre id="s1b"><code>
+npm install --save-dev nodemon
+</code></pre>
+</div>
+
+<hr>
+
+<h2>2. Server Skeleton (server.js)</h2>
+
+<div class="snippet-box">
+<button class="copy-btn" onclick="copySnippet('s2')">Copy</button>
+<pre id="s2"><code>
+const express = require('express');
+const cors = require('cors');
+const dotenv = require('dotenv');
+const connectDB = require('./config/db');
+
+dotenv.config();
+connectDB();
+
+const app = express();
+
+app.use(express.json());
+app.use(cors());
+
+app.get('/', (req, res) => {
+    res.send('API is running...');
+});
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+</code></pre>
+</div>
+
+<hr>
+
+<h2>3. Database Connector (config/db.js)</h2>
+
+<div class="snippet-box">
+<button class="copy-btn" onclick="copySnippet('s3')">Copy</button>
+<pre id="s3"><code>
+const mongoose = require('mongoose');
+
+const connectDB = async () => {
+    try {
+        const conn = await mongoose.connect(process.env.MONGO_URI);
+        console.log(`MongoDB Connected: ${conn.connection.host}`);
+    } catch (error) {
+        console.error(`Error: ${error.message}`);
+        process.exit(1);
+    }
+};
+
+module.exports = connectDB;
+</code></pre>
+</div>
+
+<hr>
+
+<h2>4. Universal Model (models/MODEL_NAME.js)</h2>
+
+<div class="snippet-box">
+<button class="copy-btn" onclick="copySnippet('s4')">Copy</button>
+<pre id="s4"><code>
+const mongoose = require('mongoose');
+
+const MODEL_NAMESchema = mongoose.Schema({
+    name: {
+        type: String,
+        required: [true, 'Please add a name'],
+    },
+    email: {
+        type: String,
+        required: [true, 'Please add an email'],
+        unique: true,
+    },
+    role: {
+        type: String,
+        default: 'user',
+    },
+}, { timestamps: true });
+
+module.exports = mongoose.model('MODEL_NAME', MODEL_NAMESchema);
+</code></pre>
+</div>
+
+<hr>
+
+<h2>5. CRUD Controller</h2>
+
+<div class="snippet-box">
+<button class="copy-btn" onclick="copySnippet('s5')">Copy</button>
+<pre id="s5"><code>
+const MODEL_NAME = require('../models/MODEL_NAME');
+
+exports.getAll = async (req, res) => {
+    try {
+        const items = await MODEL_NAME.find();
+        res.status(200).json(items);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+exports.getOne = async (req, res) => {
+    try {
+        const item = await MODEL_NAME.findById(req.params.id);
+        if (!item) return res.status(404).json({ message: 'Item not found' });
+        res.status(200).json(item);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+exports.create = async (req, res) => {
+    try {
+        const newItem = await MODEL_NAME.create(req.body);
+        res.status(201).json(newItem);
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
+};
+
+exports.update = async (req, res) => {
+    try {
+        const updatedItem = await MODEL_NAME.findByIdAndUpdate(
+            req.params.id,
+            req.body,
+            { new: true }
+        );
+        res.status(200).json(updatedItem);
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
+};
+
+exports.delete = async (req, res) => {
+    try {
+        await MODEL_NAME.findByIdAndDelete(req.params.id);
+        res.status(200).json({ message: 'Item deleted' });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+</code></pre>
+</div>
+
+<hr>
+
+<h2>6. Router (routes/routes.js)</h2>
+
+<div class="snippet-box">
+<button class="copy-btn" onclick="copySnippet('s6')">Copy</button>
+<pre id="s6"><code>
+const express = require('express');
+const router = express.Router();
+const { getAll, getOne, create, update, delete: remove } = require('../controllers/CONTROLLER_NAME');
+
+router.route('/').get(getAll).post(create);
+router.route('/:id').get(getOne).put(update).delete(remove);
+
+module.exports = router;
+</code></pre>
+</div>
+
+<hr>
+
+<h2>7. Auth Middleware (JWT)</h2>
+
+<div class="snippet-box">
+<button class="copy-btn" onclick="copySnippet('s7')">Copy</button>
+<pre id="s7"><code>
+const jwt = require('jsonwebtoken');
+const User = require('../models/User');
+
+const protect = async (req, res, next) => {
+    let token;
+
+    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+        try {
+            token = req.headers.authorization.split(' ')[1];
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            req.user = await User.findById(decoded.id).select('-password');
+            return next();
+        } catch (error) {
+            return res.status(401).json({ message: 'Not authorized' });
+        }
+    }
+
+    if (!token) return res.status(401).json({ message: 'Not authorized, no token' });
+};
+
+module.exports = { protect };
+</code></pre>
+</div>
+
+<hr>
+
+<h2>8. Bug Fix Cheat Sheet</h2>
+
+<ul>
+<li>"Cannot GET /api/..." → Missing <code>app.use()</code> routing.</li>
+<li>"req.body undefined" → Missing <code>express.json()</code>.</li>
+<li>CORS Error → Missing <code>cors()</code>.</li>
+<li>Mongo crash → Wrong <code>MONGO_URI</code>.</li>
+<li>App crash → Missing braces or parentheses.</li>
+</ul>
+
+<hr>
+
+<h2>9. User Auth Controller (Register / Login)</h2>
+
+<div class="snippet-box">
+<button class="copy-btn" onclick="copySnippet('s9')">Copy</button>
+<pre id="s9"><code>
+const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
+const User = require('../models/User');
+
+exports.registerUser = async (req, res) => {
+    try {
+        const { name, email, password } = req.body;
+
+        if (!name || !email || !password)
+            return res.status(400).json({ message: 'Please add all fields' });
+
+        const userExists = await User.findOne({ email });
+        if (userExists)
+            return res.status(400).json({ message: 'User already exists' });
+
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(password, salt);
+
+        const user = await User.create({ name, email, password: hashedPassword });
+
+        res.status(201).json({
+            _id: user.id,
+            name: user.name,
+            email: user.email,
+            token: generateToken(user._id),
+        });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+exports.loginUser = async (req, res) => {
+    try {
+        const { email, password } = req.body;
+
+        const user = await User.findOne({ email });
+
+        if (user && (await bcrypt.compare(password, user.password))) {
+            return res.json({
+                _id: user.id,
+                name: user.name,
+                email: user.email,
+                token: generateToken(user._id),
+            });
+        } else {
+            res.status(400).json({ message: 'Invalid credentials' });
+        }
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+exports.getMe = async (req, res) => {
+    res.status(200).json(req.user);
+};
+
+const generateToken = (id) =>
+    jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '30d' });
+</code></pre>
+</div>
+
+<hr>
+
+<h2>10. File Upload Middleware (multer)</h2>
+
+<div class="snippet-box">
+<button class="copy-btn" onclick="copySnippet('s10')">Copy</button>
+<pre id="s10"><code>
+const multer = require('multer');
+const path = require('path');
+
+const storage = multer.diskStorage({
+    destination: './uploads/',
+    filename: (req, file, cb) => {
+        cb(null, file.fieldname + '-' + Date.now() + path.extname(file.originalname));
+    },
+});
+
+function checkFileType(file, cb) {
+    const filetypes = /jpeg|jpg|png|gif/;
+    const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
+    const mimetype = filetypes.test(file.mimetype);
+    extname && mimetype ? cb(null, true) : cb('Images only!');
+}
+
+const upload = multer({
+    storage,
+    limits: { fileSize: 1000000 },
+    fileFilter: (req, file, cb) => checkFileType(file, cb),
+});
+
+module.exports = upload;
+</code></pre>
+</div>
+
+<hr>
+
+<h2>11. Data Seeder (seeder.js)</h2>
+
+<div class="snippet-box">
+<button class="copy-btn" onclick="copySnippet('s11')">Copy</button>
+<pre id="s11"><code>
+const mongoose = require('mongoose');
+const dotenv = require('dotenv');
+const connectDB = require('./config/db');
+const User = require('./models/User');
+
+dotenv.config();
+connectDB();
+
+const importData = async () => {
+    try {
+        await User.deleteMany();
+
+        const users = [
+            { name: 'Admin User', email: 'admin@example.com', password: '123' },
+            { name: 'John Doe', email: 'john@example.com', password: '123' },
+        ];
+
+        await User.insertMany(users);
+        console.log('Data Imported!');
+        process.exit();
+    } catch (error) {
+        console.error(error);
+        process.exit(1);
+    }
+};
+
+importData();
+</code></pre>
+</div>
+
+<hr>
+
+<h2>12. .env Template</h2>
+
+<div class="snippet-box">
+<button class="copy-btn" onclick="copySnippet('s12')">Copy</button>
+<pre id="s12"><code>
+NODE_ENV=development
+PORT=5000
+MONGO_URI=mongodb://localhost:27017/my_app_db
+JWT_SECRET=mysecretkey123
+</code></pre>
+</div>
+
+<hr>
+
+<h2>13. React API Service (frontend)</h2>
+
+<div class="snippet-box">
+<button class="copy-btn" onclick="copySnippet('s13')">Copy</button>
+<pre id="s13"><code>
+import axios from 'axios';
+
+const API_URL = 'http://localhost:5000/api/';
+
+const register = async (userData) => {
+  const response = await axios.post(API_URL + 'users', userData);
+  if (response.data) localStorage.setItem('user', JSON.stringify(response.data));
+  return response.data;
+};
+
+const login = async (userData) => {
+  const response = await axios.post(API_URL + 'users/login', userData);
+  if (response.data) localStorage.setItem('user', JSON.stringify(response.data));
+  return response.data;
+};
+
+const getProtectedData = async (token) => {
+  const config = {
+    headers: { Authorization: `Bearer ${token}` },
+  };
+  const response = await axios.get(API_URL + 'products', config);
+  return response.data;
+};
+
+const authService = {
+  register,
+  login,
+  getProtectedData
+};
+
+export default authService;
+</code></pre>
+</div>
+
+<hr>
+
+<h2>Competition Advice</h2>
+<p>
+Start with planning → models → routes → controllers → test → build UI.  
+If stuck, return fake data instead of debugging forever.
+</p>
+
+</body>
+</html>

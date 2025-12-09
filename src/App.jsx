@@ -17,6 +17,10 @@ function App() {
             Click Me
           </button>
 
+          <button onClick={handleClick} className='bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded shadow transition duration-200'>
+            Click Me
+          </button>
+
     </>
   )
 }
